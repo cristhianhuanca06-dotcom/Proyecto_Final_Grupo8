@@ -15,5 +15,5 @@ Aplicación web desarrollada en Django para gestionar edificios, medidores, lect
 1. Clonar el repositorio y entrar a la carpeta del proyecto:
 
    ```bash
-   git clone https://github.com/cristhianhuanca06-dotcom/Proyecto_Final_Grupo8.git
+   git clone [https://github.com/cristhianhuanca06-dotcom/Proyecto_Final_Grupo8.git](https://github.com/cristhianhuanca06-dotcom/Proyecto_Final_Grupo8.git)
    cd Proyecto_Final_Grupo8
