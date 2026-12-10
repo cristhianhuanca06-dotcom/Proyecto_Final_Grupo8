@@ -1,6 +1,7 @@
 # pylint: disable=no-member,too-many-locals,too-many-branches
 from decimal import Decimal
 from django.core.exceptions import ValidationError
+from django.http import HttpResponseBadRequest
 from django.db.models import Sum
 from django.db.models.functions import TruncMonth
 from django.shortcuts import get_object_or_404, redirect, render
@@ -9,10 +10,21 @@ from .forms import EdificioForm, LecturaForm, MedidorForm, UsuarioRegistroForm
 from .models import Edificio, Lectura, Medidor, Usuario
 
 
+ACCIONES_VALIDAS = {
+    "crear_edificio",
+    "crear_medidor",
+    "crear_usuario",
+    "crear_lectura",
+    "eliminar_lectura",
+}
+
+
 def panel_control(request):
+    form = None
     if request.method == "POST":
         accion = request.POST.get("accion")
-
+        if accion not in ACCIONES_VALIDAS:
+            return HttpResponseBadRequest("Acción no válida o ausente.")
         if accion == "crear_edificio":
             form = EdificioForm(request.POST)
             if form.is_valid():
@@ -43,8 +55,6 @@ def panel_control(request):
                             form.add_error(campo if campo in form.fields else None, msg)
         elif accion == "eliminar_lectura":
             lectura = get_object_or_404(Lectura, pk=request.POST.get("lectura_id"))
-            lectura.delete()
-            return redirect("panel_control")
     else:
         form = None
 
