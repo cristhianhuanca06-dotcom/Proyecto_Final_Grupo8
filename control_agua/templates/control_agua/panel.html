@@ -1,0 +1,177 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Control del Consumo de Agua</title>
+  <link rel="stylesheet" href="{% static 'control_agua/css/estilos.css' %}" />
+</head>
+<body>
+  <h1>Sistema de Control del Consumo de Agua</h1>
+  <p><a href="/admin/">Ir al Panel de Administración (/admin)</a></p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>1. Registrar Edificio</h2>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="crear_edificio" />
+        {{ edificio_form.as_p }}
+        <button type="submit">Guardar Edificio</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>2. Registrar Medidor</h2>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="crear_medidor" />
+        {{ medidor_form.as_p }}
+        <button type="submit">Guardar Medidor</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>3. Registrar Lectura</h2>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="crear_lectura" />
+        {{ lectura_form.as_p }}
+        <button type="submit">Guardar Lectura</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>4. Registrar Usuario (bcrypt)</h2>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="crear_usuario" />
+        {{ usuario_form.as_p }}
+        <button type="submit">Crear Usuario</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 24px;">
+    <h2>Filtros y Reportes por Edificio, Mes y Periodo</h2>
+    <form method="get" class="filtros">
+      <div>
+        <label for="id_edificio">Edificio</label>
+        <select id="id_edificio" name="edificio">
+          <option value="">Todos</option>
+          {% for ed in edificios %}
+            <option value="{{ ed.id }}" {% if filtros.edificio == ed.id|stringformat:"s" %}selected{% endif %}>{{ ed.nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="id_mes">Mes (YYYY-MM)</label>
+        <input id="id_mes" type="month" name="mes" value="{{ filtros.mes }}" />
+      </div>
+      <div>
+        <label for="id_fecha_inicio">Desde (Periodo)</label>
+        <input id="id_fecha_inicio" type="date" name="fecha_inicio" value="{{ filtros.fecha_inicio }}" />
+      </div>
+      <div>
+        <label for="id_fecha_fin">Hasta (Periodo)</label>
+        <input id="id_fecha_fin" type="date" name="fecha_fin" value="{{ filtros.fecha_fin }}" />
+      </div>
+      <div>
+        <button type="submit">Aplicar Filtros</button>
+        <button type="button" id="btn-limpiar-filtros">Limpiar</button>
+      </div>
+    </form>
+    <p><strong>Consumo total en selección:</strong> {{ total_consumo }} m³ | <strong>Lecturas que superan límite:</strong> {{ lecturas_excedidas|length }}</p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Reporte por Edificio</h2>
+      <table>
+        <thead>
+          <tr><th>Edificio</th><th>Consumo Total (m³)</th></tr>
+        </thead>
+        <tbody>
+          {% for fila in reporte_edificio %}
+            <tr>
+              <td>{{ fila.medidor__edificio__nombre }}</td>
+              <td>{{ fila.consumo_total }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="2">Sin datos para el filtro actual.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Reporte Mensual</h2>
+      <table>
+        <thead>
+          <tr><th>Mes</th><th>Consumo Total (m³)</th></tr>
+        </thead>
+        <tbody>
+          {% for fila in reporte_mensual %}
+            <tr>
+              <td>{{ fila.mes_periodo|date:"Y-m" }}</td>
+              <td>{{ fila.consumo_total }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="2">Sin datos para el filtro actual.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2>Lecturas Registradas y Detección de Límite</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Edificio</th>
+        <th>Medidor</th>
+        <th>Usuario</th>
+        <th>Acumulado (m³)</th>
+        <th>Consumo (m³)</th>
+        <th>Límite (m³)</th>
+        <th>Estado</th>
+        <th>Acción</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for lec in lecturas %}
+        <tr class="{% if lec.excede_limite %}exceso{% endif %}">
+          <td>{{ lec.fecha|date:"Y-m-d H:i" }}</td>
+          <td>{{ lec.medidor.edificio.nombre }}</td>
+          <td>{{ lec.medidor.codigo }}</td>
+          <td>{{ lec.usuario.nombre }}</td>
+          <td>{{ lec.acumulado_m3 }}</td>
+          <td>{{ lec.consumo_m3 }}</td>
+          <td>{{ lec.limite_referencia }}</td>
+          <td>
+            {% if lec.excede_limite %}
+              SUPERÓ LÍMITE
+            {% else %}
+              <span class="ok">Normal</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="post" class="form-eliminar-lectura" style="display:inline;">
+              {% csrf_token %}
+              <input type="hidden" name="accion" value="eliminar_lectura" />
+              <input type="hidden" name="lectura_id" value="{{ lec.id }}" />
+              <button type="submit" class="danger">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="9">No hay lecturas registradas aún.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <script src="{% static 'control_agua/js/app.js' %}"></script>
+</body>
+</html>
