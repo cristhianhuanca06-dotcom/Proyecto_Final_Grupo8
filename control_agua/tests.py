@@ -50,3 +50,19 @@ class PanelPostInvalidoTests(BaseTestCase):
 
     def test_get_sigue_funcionando(self):
         self.assertEqual(self.client.get("/").status_code, 200)
+
+class AdminBorradoMasivoTests(BaseTestCase):
+    def test_borrado_masivo_recalcula_consumos(self):
+        self.crear_lectura(1, 10)
+        self.crear_lectura(2, 30)
+        self.crear_lectura(3, 50)
+        modelo_admin = LecturaAdmin(Lectura, dj_admin.site)
+        modelo_admin.delete_queryset(None, Lectura.objects.filter(fecha=fecha(2)))
+        self.assertEqual(self.consumos(), [D("10"), D("40")])
+
+    def test_borrado_masivo_de_varias_lecturas(self):
+        for mes, acum in [(1, 10), (2, 30), (3, 50), (4, 70)]:
+            self.crear_lectura(mes, acum)
+        modelo_admin = LecturaAdmin(Lectura, dj_admin.site)
+        modelo_admin.delete_queryset(None, Lectura.objects.filter(fecha__in=[fecha(2), fecha(3)]))
+        self.assertEqual(self.consumos(), [D("10"), D("60")])

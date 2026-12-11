@@ -58,3 +58,6 @@ class LecturaAdmin(admin.ModelAdmin):
     list_filter = ("medidor__edificio", "medidor", "usuario")
     search_fields = ("medidor__codigo", "usuario__nombre")
     readonly_fields = ("consumo_m3",)
+    def delete_queryset(self, request, queryset):
+        for lectura in queryset.order_by("-fecha", "-id"):
+            lectura.delete()
