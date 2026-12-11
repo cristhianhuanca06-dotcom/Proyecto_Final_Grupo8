@@ -108,3 +108,45 @@ th {
   gap: 12px;
   align-items: end;
 }
+
+body {
+  background-color: #f4f7fa;
+  color: #1e293b;
+  line-height: 1.55;
+}
+
+.card, .table-responsive {
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+.table {
+  vertical-align: middle;
+  margin-bottom: 0;
+}
+
+.table thead th {
+  letter-spacing: 0.02em;
+  font-weight: 600;
+  border-bottom: 2px solid #cbd5e1;
+}
+
+.table tbody tr:hover {
+  background-color: #f1f5f9;
+  transition: background-color 0.15s ease-in-out;
+}
+
+form .form-control, form .form-select {
+  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+}
+
+form .form-control:focus, form .form-select:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 0.2rem rgba(2, 132, 199, 0.18);
+}
+
+.alert {
+  border-radius: 8px;
+  font-weight: 500;
+}
