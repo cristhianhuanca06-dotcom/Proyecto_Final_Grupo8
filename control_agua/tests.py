@@ -66,3 +66,14 @@ class AdminBorradoMasivoTests(BaseTestCase):
         modelo_admin = LecturaAdmin(Lectura, dj_admin.site)
         modelo_admin.delete_queryset(None, Lectura.objects.filter(fecha__in=[fecha(2), fecha(3)]))
         self.assertEqual(self.consumos(), [D("10"), D("60")])
+
+class ProteccionUsuarioTests(BaseTestCase):
+    def test_no_se_borra_usuario_con_lecturas(self):
+        self.crear_lectura(1, 10)
+        with self.assertRaises(ProtectedError):
+            self.usuario.delete()
+        self.assertEqual(Lectura.objects.count(), 1)
+
+    def test_si_se_borra_usuario_sin_lecturas(self):
+        self.usuario.delete()
+        self.assertFalse(Usuario.objects.filter(pk=self.usuario.pk).exists())

@@ -81,7 +81,7 @@ class Lectura(models.Model):
     )
     usuario = models.ForeignKey(
         Usuario,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="lecturas",
         db_column="usuario_id",
     )
